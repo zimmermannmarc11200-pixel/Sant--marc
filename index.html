@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0f1117">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+
+<title>Programme Santé – Marc</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f1117;
+    --surface: #181c27;
+    --card: #1e2333;
+    --border: #2a3048;
+    --accent1: #e8a045;
+    --accent2: #5b8dee;
+    --accent3: #6fcf97;
+    --accent4: #bb6bd9;
+    --text: #e8eaf0;
+    --muted: #8892aa;
+    --danger: #eb5757;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #0f1117 0%, #1a1f35 50%, #0f1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 48px 24px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; left: 50%;
+    transform: translateX(-50%);
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(232,160,69,0.08) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .hero-label {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--accent1);
+    margin-bottom: 12px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 6vw, 48px);
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .hero h1 span { color: var(--accent1); }
+  .hero-sub {
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 520px;
+    margin: 0 auto 28px;
+    line-height: 1.6;
+  }
+  .stats-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+  }
+  .stat-chip {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .stat-chip span { color: var(--accent1); font-weight: 700; }
+
+  /* TABS */
+  .tabs-container {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 16px;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tabs-container::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 14px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent1); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  /* CONTENT */
+  .content {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 32px 16px 64px;
+  }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* CARDS */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .card-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+  }
+  .card h3 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 12px;
+    margin-top: 20px;
+  }
+  .card h3:first-child { margin-top: 0; }
+  .card p {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #c8cdd8;
+    margin-bottom: 10px;
+  }
+
+  /* SHIFT BADGE */
+  .shift-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin: 16px 0;
+  }
+  .shift-day {
+    border-radius: 10px;
+    padding: 12px 6px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .shift-day .day-label { font-size: 10px; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 1px; }
+  .shift-day .day-type { font-size: 11px; margin-top: 4px; }
+  .shift-J1 { background: rgba(91,141,238,0.15); border: 1px solid rgba(91,141,238,0.3); }
+  .shift-J2 { background: rgba(187,107,217,0.15); border: 1px solid rgba(187,107,217,0.3); }
+  .shift-rest { background: rgba(111,207,151,0.12); border: 1px solid rgba(111,207,151,0.25); }
+
+  /* MEAL PLAN */
+  .meal-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .meal-block .meal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .meal-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent1);
+  }
+  .kcal-badge {
+    font-size: 11px;
+    background: rgba(232,160,69,0.15);
+    color: var(--accent1);
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+  .meal-list { list-style: none; }
+  .meal-list li {
+    font-size: 13px;
+    color: #c8cdd8;
+    padding: 4px 0;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .meal-list li:last-child { border-bottom: none; }
+  .meal-list li::before { content: '•'; color: var(--accent1); flex-shrink: 0; }
+
+  /* MACROS */
+  .macro-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin: 16px 0;
+  }
+  .macro-card {
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .macro-value { font-size: 22px; font-weight: 700; font-family: 'Playfair Display', serif; }
+  .macro-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 8px; top: 8px; bottom: 8px;
+    width: 2px;
+    background: var(--border);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 20px;
+  }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -22px; top: 6px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent1);
+    border: 2px solid var(--bg);
+  }
+  .tl-time {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent1);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+  .tl-text {
+    font-size: 13px;
+    color: #c8cdd8;
+    line-height: 1.6;
+  }
+
+  /* EXERCISE TABLE */
+  .ex-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .ex-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .ex-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: #c8cdd8;
+  }
+  .ex-table tr:last-child td { border-bottom: none; }
+  .ex-table td:first-child { font-weight: 600; color: var(--text); }
+
+  /* PROGRESS BAR */
+  .progress-item { margin-bottom: 14px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+  .progress-label span:last-child { color: var(--muted); }
+  .progress-bar { height: 6px; background: var(--border); border-radius: 100px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 100px; }
+
+  /* ALERT BOX */
+  .alert {
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-bottom: 16px;
+    display: flex;
+    gap: 12px;
+  }
+  .alert-warn { background: rgba(232,160,69,0.1); border: 1px solid rgba(232,160,69,0.25); color: #d4a040; }
+  .alert-info { background: rgba(91,141,238,0.1); border: 1px solid rgba(91,141,238,0.25); color: #7aa3e8; }
+  .alert-green { background: rgba(111,207,151,0.1); border: 1px solid rgba(111,207,151,0.25); color: #5eb87a; }
+  .alert-icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+
+  /* STRETCH GRID */
+  .stretch-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .stretch-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+  }
+  .stretch-card .s-name { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .stretch-card .s-detail { font-size: 12px; color: var(--muted); line-height: 1.5; }
+  .stretch-card .s-duration {
+    display: inline-block;
+    margin-top: 8px;
+    font-size: 11px;
+    background: rgba(111,207,151,0.15);
+    color: var(--accent3);
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-weight: 600;
+  }
+
+  /* SLEEP */
+  .sleep-phase {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .sleep-phase .phase-icon { font-size: 22px; flex-shrink: 0; }
+  .sleep-phase .phase-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+  .sleep-phase .phase-desc { font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .phase-time { font-size: 11px; color: var(--accent4); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 4px; }
+
+  /* SUPPS */
+  .supp-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .supp-row:last-child { border-bottom: none; }
+  .supp-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .supp-name { font-size: 14px; font-weight: 600; flex: 1; }
+  .supp-dose { font-size: 12px; color: var(--muted); }
+  .supp-when { font-size: 11px; padding: 3px 10px; border-radius: 100px; font-weight: 600; }
+
+  /* PHASE BANNER */
+  .phase-banner {
+    background: linear-gradient(135deg, rgba(232,160,69,0.08), rgba(91,141,238,0.08));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px 24px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .phase-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--accent1);
+    opacity: 0.6;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .phase-info h3 { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .phase-info p { font-size: 13px; color: var(--muted); line-height: 1.5; }
+
+  @media (max-width: 560px) {
+    .stretch-grid { grid-template-columns: 1fr; }
+    .macro-row { grid-template-columns: repeat(3,1fr); }
+    .shift-grid { grid-template-columns: repeat(5,1fr); }
+    .phase-banner { flex-direction: column; gap: 10px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-label">Programme personnalisé</div>
+  <h1>Santé & <span>Transformation</span><br>de Marc</h1>
+  <p class="hero-sub">Programme complet adapté au travail en horaires postés — nutrition, marche progressive, souplesse et optimisation du sommeil.</p>
+  <div class="stats-row">
+    <div class="stat-chip">Poids actuel : <span>126 kg</span></div>
+    <div class="stat-chip">Taille : <span>1,80 m</span></div>
+    <div class="stat-chip">Objectif : <span>−30 à 35 kg</span></div>
+    <div class="stat-chip">IMC : <span>38,9 → ~27</span></div>
+  </div>
+</div>
+
+<div class="tabs-container">
+  <button class="tab active" onclick="showTab('planning')">📅 Planning</button>
+  <button class="tab" onclick="showTab('nutrition')">🥗 Nutrition</button>
+  <button class="tab" onclick="showTab('marche')">🚶 Marche</button>
+  <button class="tab" onclick="showTab('souplesse')">🧘 Souplesse</button>
+  <button class="tab" onclick="showTab('sommeil')">🌙 Sommeil</button>
+</div>
+
+<div class="content">
+
+  <!-- PLANNING -->
+  <div id="planning" class="section active">
+
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div>Avant de démarrer : consultant ton médecin pour valider le programme, notamment en raison de ta pseudo-polyarthrite rhizomélique (en rémission). Les exercices proposés restent doux et progressifs.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(91,141,238,0.15)">📋</div>
+        <div>
+          <h2>Ton cycle de travail</h2>
+          <p style="font-size:13px;color:var(--muted);margin:0">Schéma 5 jours en rotation</p>
+        </div>
+      </div>
+      <div class="shift-grid">
+        <div class="shift-day shift-J1">
+          <div class="day-label">J1</div>
+          <div>☀️</div>
+          <div class="day-type" style="color:#5b8dee">Jour<br>8h–20h</div>
+        </div>
+        <div class="shift-day shift-J2">
+          <div class="day-label">J2</div>
+          <div>🌙</div>
+          <div class="day-type" style="color:#bb6bd9">Nuit<br>20h–8h</div>
+        </div>
+        <div class="shift-day shift-rest">
+          <div class="day-label">J3</div>
+          <div>💤</div>
+          <div class="day-type" style="color:#6fcf97">Repos</div>
+        </div>
+        <div class="shift-day shift-rest">
+          <div class="day-label">J4</div>
+          <div>💤</div>
+          <div class="day-type" style="color:#6fcf97">Repos</div>
+        </div>
+        <div class="shift-day shift-rest">
+          <div class="day-label">J5</div>
+          <div>💤</div>
+          <div class="day-type" style="color:#6fcf97">Repos</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(232,160,69,0.15)">🗓️</div>
+        <h2>Affectation des activités par jour</h2>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">☀️ J1 — Journée (lever 4h30)</div>
+          <span class="kcal-badge" style="background:rgba(91,141,238,0.15);color:#5b8dee">Jour de travail</span>
+        </div>
+        <ul class="meal-list">
+          <li>Repas unique le soir au retour (21h30–22h) — fenêtre OMAD</li>
+          <li>Pas d'exercice intense : journée de 12h déjà épuisante</li>
+          <li>Routine souplesse courte (5 min) le matin avant départ si possible</li>
+          <li>Hydratation renforcée tout au long du service : 2–2,5 L d'eau</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">🌙 J2 — Nuit (départ 20h)</div>
+          <span class="kcal-badge" style="background:rgba(187,107,217,0.15);color:#bb6bd9">Nuit de travail</span>
+        </div>
+        <ul class="meal-list">
+          <li>Repas unique AVANT le départ en poste (18h–19h) — idéal</li>
+          <li>Pas d'exercice ce jour (récupération et préparation nuit)</li>
+          <li>10–15 min de souplesse en début d'après-midi si bien reposé</li>
+          <li>Collation légère autorisée en poste si impératif : fruit + poignée d'oléagineux</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">💤 J3 — 1er jour de repos (après nuit)</div>
+          <span class="kcal-badge" style="background:rgba(111,207,151,0.15);color:#6fcf97">Récupération</span>
+        </div>
+        <ul class="meal-list">
+          <li>Sommeil de récupération prioritaire — ne pas forcer un réveil</li>
+          <li>Repas unique en fin d'après-midi (17h–19h)</li>
+          <li>Marche légère de 15–20 min si énergie disponible (optionnel)</li>
+          <li>Souplesse 10–15 min en soirée</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">🏃 J4 — 2e jour de repos</div>
+          <span class="kcal-badge" style="background:rgba(232,160,69,0.15);color:#e8a045">Activité principale</span>
+        </div>
+        <ul class="meal-list">
+          <li>Séance de marche principale : 30–45 min en matinée</li>
+          <li>Routine souplesse complète : 20–25 min</li>
+          <li>Repas unique entre 12h et 14h (déjeuner) ou 18h–20h selon préférence</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">💪 J5 — 3e jour de repos</div>
+          <span class="kcal-badge" style="background:rgba(232,160,69,0.15);color:#e8a045">Activité secondaire</span>
+        </div>
+        <ul class="meal-list">
+          <li>2e séance de marche : 30–45 min</li>
+          <li>Souplesse 15 min</li>
+          <li>Repas unique 18h–20h</li>
+          <li>Préparation mentale et matérielle pour J1 du cycle suivant</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(111,207,151,0.15)">🎯</div>
+        <h2>Objectifs par phase</h2>
+      </div>
+      <div class="phase-banner">
+        <div class="phase-num">1</div>
+        <div class="phase-info">
+          <h3>Phase 1 — Fondation (Mois 1 à 4)</h3>
+          <p>Mise en place des habitudes : OMAD, marche 2×/semaine, souplesse quotidienne. Perte visée : 1–1,5 kg/mois. Écoute du corps, pas de forcing.</p>
+        </div>
+      </div>
+      <div class="phase-banner">
+        <div class="phase-num">2</div>
+        <div class="phase-info">
+          <h3>Phase 2 — Progression (Mois 5 à 10)</h3>
+          <p>Augmentation de la durée/intensité des marches. Introduction d'exercices de renforcement doux (chaise, gainage). Perte visée : 1,5–2 kg/mois.</p>
+        </div>
+      </div>
+      <div class="phase-banner" style="border-color:rgba(111,207,151,0.2)">
+        <div class="phase-num" style="color:var(--accent3)">3</div>
+        <div class="phase-info">
+          <h3>Phase 3 — Consolidation (Mois 11–18+)</h3>
+          <p>Maintien des bonnes habitudes, intensification si souhaité, stabilisation du poids cible. Objectif final : ~90–95 kg.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUTRITION -->
+  <div id="nutrition" class="section">
+
+    <div class="alert alert-info">
+      <div class="alert-icon">💡</div>
+      <div>Protocole <strong>OMAD (One Meal A Day)</strong> adapté — un seul repas par 24h, dense en nutriments, pris dans une fenêtre de 18h00 à 20h00 chaque fois que possible. Cela favorise aussi le sommeil.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(232,160,69,0.15)">⚡</div>
+        <h2>Apports cibles journaliers</h2>
+      </div>
+      <div class="macro-row">
+        <div class="macro-card">
+          <div class="macro-value" style="color:var(--accent1)">2000</div>
+          <div class="macro-label">kcal / jour</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-value" style="color:var(--accent2)">150g</div>
+          <div class="macro-label">Protéines</div>
+        </div>
+        <div class="macro-card">
+          <div class="macro-value" style="color:var(--accent3)">65g</div>
+          <div class="macro-label">Lipides</div>
+        </div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>Protéines</span><span>150 g — 30%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--accent2)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>Glucides</span><span>~180 g — 36%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:36%;background:var(--accent1)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>Lipides</span><span>65 g — 30%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:30%;background:var(--accent3)"></div></div>
+      </div>
+      <div class="progress-item">
+        <div class="progress-label"><span>Fibres</span><span>min. 30 g</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:80%;background:var(--accent4)"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(111,207,151,0.15)">🍽️</div>
+        <h2>Exemple de repas OMAD (2000 kcal)</h2>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">🥗 Entrée — Salade composée</div>
+          <span class="kcal-badge">~250 kcal</span>
+        </div>
+        <ul class="meal-list">
+          <li>Salade verte + tomates + concombre + radis</li>
+          <li>1 œuf dur ou 50g de thon au naturel</li>
+          <li>Vinaigrette : 1 c.s. huile d'olive + citron</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">🍗 Plat principal — Protéines + légumes</div>
+          <span class="kcal-badge">~900 kcal</span>
+        </div>
+        <ul class="meal-list">
+          <li>200g de poulet / dinde / poisson blanc ou 150g saumon</li>
+          <li>300g de légumes vapeur (brocoli, haricots verts, courgette…)</li>
+          <li>150g de riz complet / quinoa / patate douce (glucides complexes)</li>
+          <li>1 c.s. huile d'olive + herbes</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">🫘 Complément — Légumineuses</div>
+          <span class="kcal-badge">~400 kcal</span>
+        </div>
+        <ul class="meal-list">
+          <li>150g de lentilles / pois chiches / haricots rouges (fibres + protéines)</li>
+          <li>Curcuma + poivre noir (anti-inflammatoire — utile post-PPR)</li>
+        </ul>
+      </div>
+
+      <div class="meal-block">
+        <div class="meal-header">
+          <div class="meal-label">🍓 Dessert — Fruits & produit laitier</div>
+          <span class="kcal-badge">~300 kcal</span>
+        </div>
+        <ul class="meal-list">
+          <li>150g de fromage blanc 0% ou skyr nature</li>
+          <li>150g de fruits frais de saison</li>
+          <li>10–15 amandes ou noix (oméga-3)</li>
+        </ul>
+      </div>
+
+      <div class="alert alert-green" style="margin-top:16px;margin-bottom:0">
+        <div class="alert-icon">💧</div>
+        <div>Hydratation : 2,5 à 3 L d'eau par jour. Tisanes ou eau chaude le soir (camomille, mélisse). Pas de café après 14h. Pas d'alcool.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(187,107,217,0.15)">📅</div>
+        <h2>Fenêtre de repas selon le poste</h2>
+      </div>
+      <table class="ex-table">
+        <thead>
+          <tr>
+            <th>Jour</th>
+            <th>Heure du repas</th>
+            <th>Remarque</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>J1 (jour 8–20h)</td><td>21h30–22h00</td><td>Retour à la maison — repas rapide et digeste</td></tr>
+          <tr><td>J2 (nuit 20h–8h)</td><td>18h00–19h00</td><td>Avant le départ ✅ idéal pour le sommeil diurne</td></tr>
+          <tr><td>J3 (récup nuit)</td><td>17h00–19h00</td><td>Après le sommeil de récupération</td></tr>
+          <tr><td>J4 (repos)</td><td>12h00–14h ou 18h–20h</td><td>Flexible — préférer 18h–20h</td></tr>
+          <tr><td>J5 (repos)</td><td>18h00–20h00</td><td>Fenêtre standard recommandée</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(91,141,238,0.15)">🦴</div>
+        <h2>Suppléments recommandés (nutrition)</h2>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">À valider avec ton médecin, surtout post-PPR.</p>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#e8a045"></div>
+        <div class="supp-name">Vitamine D3</div>
+        <div class="supp-dose">1000–2000 UI/jour</div>
+        <span class="supp-when" style="background:rgba(232,160,69,0.1);color:#e8a045">Matin</span>
+      </div>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#5b8dee"></div>
+        <div class="supp-name">Oméga-3 (EPA/DHA)</div>
+        <div class="supp-dose">1–2 g/jour</div>
+        <span class="supp-when" style="background:rgba(91,141,238,0.1);color:#5b8dee">Repas</span>
+      </div>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#6fcf97"></div>
+        <div class="supp-name">Magnésium bisglycinate</div>
+        <div class="supp-dose">300–400 mg/jour</div>
+        <span class="supp-when" style="background:rgba(111,207,151,0.1);color:#6fcf97">Soir</span>
+      </div>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#bb6bd9"></div>
+        <div class="supp-name">Collagène + Vitamine C</div>
+        <div class="supp-dose">5–10 g collagène + 200 mg Vit C</div>
+        <span class="supp-when" style="background:rgba(187,107,217,0.1);color:#bb6bd9">Repas</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARCHE -->
+  <div id="marche" class="section">
+
+    <div class="alert alert-green">
+      <div class="alert-icon">✅</div>
+      <div>La marche est l'exercice idéal pour toi : impact faible sur les articulations, compatible avec la rémission PPR, efficace pour la perte de poids et le bien-être mental.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(111,207,151,0.15)">📈</div>
+        <h2>Programme progressif — 4 phases</h2>
+      </div>
+
+      <h3>Phase 1 — Mois 1 & 2 : Mise en route</h3>
+      <table class="ex-table">
+        <thead><tr><th>Séance</th><th>Durée</th><th>Intensité</th><th>Fréquence</th></tr></thead>
+        <tbody>
+          <tr><td>Marche J4</td><td>20–25 min</td><td>Allure confortable</td><td>1×/cycle</td></tr>
+          <tr><td>Marche J5</td><td>20–25 min</td><td>Allure confortable</td><td>1×/cycle</td></tr>
+          <tr><td>Total hebdo</td><td>~40–50 min</td><td>—</td><td>2×/cycle</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Phase 2 — Mois 3 & 4 : Consolidation</h3>
+      <table class="ex-table">
+        <thead><tr><th>Séance</th><th>Durée</th><th>Intensité</th><th>Fréquence</th></tr></thead>
+        <tbody>
+          <tr><td>Marche J4</td><td>30–35 min</td><td>Allure soutenue</td><td>1×/cycle</td></tr>
+          <tr><td>Marche J5</td><td>30–35 min</td><td>Allure soutenue</td><td>1×/cycle</td></tr>
+          <tr><td>Optionnel J3</td><td>15 min</td><td>Très légère</td><td>Si énergie ok</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Phase 3 — Mois 5 à 8 : Progression</h3>
+      <table class="ex-table">
+        <thead><tr><th>Séance</th><th>Durée</th><th>Variante</th></tr></thead>
+        <tbody>
+          <tr><td>Marche J4</td><td>40–45 min</td><td>Terrain varié, léger dénivelé</td></tr>
+          <tr><td>Marche J5</td><td>40–45 min</td><td>Marche nordique possible</td></tr>
+          <tr><td>J3 optionnel</td><td>20 min</td><td>Marche douce</td></tr>
+        </tbody>
+      </table>
+
+      <h3>Phase 4 — Mois 9+ : Maintien & intensification</h3>
+      <table class="ex-table">
+        <thead><tr><th>Séance</th><th>Durée</th><th>Option</th></tr></thead>
+        <tbody>
+          <tr><td>Marche J4</td><td>50–60 min</td><td>Randonnée courte</td></tr>
+          <tr><td>Marche J5</td><td>45–50 min</td><td>Marche nordique</td></tr>
+          <tr><td>J3</td><td>25–30 min</td><td>Intégré au programme</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(232,160,69,0.15)">💡</div>
+        <h2>Conseils pratiques marche</h2>
+      </div>
+      <ul class="meal-list" style="list-style:none">
+        <li>Commencer par 5 min d'échauffement à allure lente, finir par 5 min de récupération</li>
+        <li>Chaussures de marche à bon maintien — investissement prioritaire</li>
+        <li>Boire 500 ml d'eau avant la séance, emporter une gourde</li>
+        <li>Fréquence cardiaque cible : 60–70% de FCmax = (220−62) × 0,65 ≈ <strong>103 bpm</strong></li>
+        <li>Éviter les grandes chaleurs (matinée ou fin d'après-midi)</li>
+        <li>Application gratuite utile : <em>Pacer</em> ou <em>Samsung Health</em> pour suivre les pas</li>
+        <li>Objectif pas/jour progressif : 6000 → 8000 → 10 000 d'ici le mois 6</li>
+        <li>En cas de douleur articulaire inhabituelle : réduire immédiatement et consulter</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(91,141,238,0.15)">🏅</div>
+        <h2>Dépense calorique estimée</h2>
+      </div>
+      <p style="font-size:13px;color:var(--muted)">À 126 kg, la marche brûle environ 480–520 kcal/heure.</p>
+      <table class="ex-table" style="margin-top:12px">
+        <thead><tr><th>Durée</th><th>Kcal brûlées (estimé)</th></tr></thead>
+        <tbody>
+          <tr><td>20 min</td><td>~160–175 kcal</td></tr>
+          <tr><td>30 min</td><td>~240–260 kcal</td></tr>
+          <tr><td>45 min</td><td>~360–390 kcal</td></tr>
+          <tr><td>60 min</td><td>~480–520 kcal</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SOUPLESSE -->
+  <div id="souplesse" class="section">
+
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div>Tous les étirements sont statiques et doux. Ne jamais forcer jusqu'à la douleur. Progressivité absolue. Tenir chaque position sans rebond.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(187,107,217,0.15)">🌅</div>
+        <h2>Routine Matin — 5 min (J1 avant départ)</h2>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Debout ou au sol, pour activer le corps avant une longue journée.</p>
+      <div class="stretch-grid">
+        <div class="stretch-card">
+          <div class="s-name">Rotation cervicale</div>
+          <div class="s-detail">Tête penchée côté gauche puis droit, doucement. Assis ou debout.</div>
+          <span class="s-duration">3 × 20 sec chaque côté</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Rotation des épaules</div>
+          <div class="s-detail">Grands cercles vers l'arrière, bras le long du corps.</div>
+          <span class="s-duration">10 rotations × 2</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Flexion latérale du tronc</div>
+          <div class="s-detail">Main sur la hanche, autre bras levé, pencher sur le côté.</div>
+          <span class="s-duration">3 × 20 sec chaque côté</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Rotation des chevilles</div>
+          <div class="s-detail">Assis, soulever le pied, faire des cercles avec la cheville.</div>
+          <span class="s-duration">10 cercles × chaque pied</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(111,207,151,0.15)">🧘</div>
+        <h2>Routine Complète — 20–25 min (J4 & J5)</h2>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Programme complet pour améliorer progressivement la souplesse globale. Idéalement le soir après la marche.</p>
+
+      <h3>Haut du corps — 8 min</h3>
+      <div class="stretch-grid">
+        <div class="stretch-card">
+          <div class="s-name">Étirement pectoraux</div>
+          <div class="s-detail">Bras en croix dos à un mur, rotation douce du buste vers l'avant.</div>
+          <span class="s-duration">3 × 30 sec</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Étirement trapèzes/cou</div>
+          <div class="s-detail">Main derrière la nuque, tirer doucement la tête vers l'épaule.</div>
+          <span class="s-duration">3 × 30 sec</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Torsion dorsale assise</div>
+          <div class="s-detail">Assis au sol, jambe croisée, rotation du buste avec appui sur le genou.</div>
+          <span class="s-duration">3 × 30 sec chaque côté</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Étirement triceps</div>
+          <div class="s-detail">Bras levé, coude plié derrière la tête, tirer doucement.</div>
+          <span class="s-duration">2 × 30 sec</span>
+        </div>
+      </div>
+
+      <h3>Bas du dos & hanches — 8 min</h3>
+      <div class="stretch-grid">
+        <div class="stretch-card">
+          <div class="s-name">Étirement du piriforme</div>
+          <div class="s-detail">Allongé, cheville sur genou opposé, tirer la cuisse vers soi.</div>
+          <span class="s-duration">3 × 40 sec chaque côté</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Flexion du dos (Cat-Cow)</div>
+          <div class="s-detail">À 4 pattes, dos rond puis creusé alternativement, lentement.</div>
+          <span class="s-duration">10 cycles lents</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Étirement fessiers</div>
+          <div class="s-detail">Allongé sur le dos, genou vers la poitrine, maintenir.</div>
+          <span class="s-duration">3 × 40 sec chaque côté</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Étirement psoas (fente)</div>
+          <div class="s-detail">Genou au sol, autre pied en avant — avancer doucement les hanches.</div>
+          <span class="s-duration">3 × 30 sec chaque côté</span>
+        </div>
+      </div>
+
+      <h3>Jambes — 7 min</h3>
+      <div class="stretch-grid">
+        <div class="stretch-card">
+          <div class="s-name">Étirement ischio-jambiers</div>
+          <div class="s-detail">Assis, jambe tendue, pencher le buste en avant (dos droit).</div>
+          <span class="s-duration">3 × 40 sec chaque jambe</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Étirement quadriceps</div>
+          <div class="s-detail">Debout (appui si besoin), talon vers les fesses, tenir la cheville.</div>
+          <span class="s-duration">3 × 30 sec chaque jambe</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Étirement mollets</div>
+          <div class="s-detail">Pied contre un mur ou marche, jambe tendue, talon au sol.</div>
+          <span class="s-duration">3 × 30 sec</span>
+        </div>
+        <div class="stretch-card">
+          <div class="s-name">Papillon (adducteurs)</div>
+          <div class="s-detail">Assis, plantes de pieds ensemble, genoux vers le sol (sans forcer).</div>
+          <span class="s-duration">3 × 40 sec</span>
+        </div>
+      </div>
+
+      <div class="alert alert-info" style="margin-top:16px;margin-bottom:0">
+        <div class="alert-icon">📈</div>
+        <div>Résultats visibles en 6–8 semaines de pratique régulière. La rigidité diminuera progressivement. Ne jamais comparer avec des personnes plus jeunes.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SOMMEIL -->
+  <div id="sommeil" class="section">
+
+    <div class="alert alert-warn">
+      <div class="alert-icon">⚠️</div>
+      <div>Le réveil à 4h30 est probablement lié à une glycémie basse (repas tardif), au stress cortisol matinal, et aux habitudes du poste du matin. Chaque action ci-dessous cible un levier précis.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(187,107,217,0.15)">🌙</div>
+        <h2>Routine Soir — Nuits normales (J4, J5)</h2>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">Objectif : s'endormir à 22h–23h et dormir jusqu'à 6h–7h.</p>
+
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">18h–20h</div>
+          <div class="tl-text">Repas OMAD — terminer de manger <strong>avant 20h</strong>. Cela stabilise la glycémie nocturne et réduit le réveil à 4h30.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">20h00</div>
+          <div class="tl-text">Début de la phase de "ralentissement" : plus de caféine, lumières tamisées, écrans en mode nuit ou lunettes anti-lumière bleue.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">20h30</div>
+          <div class="tl-text">Activité calme : lecture (papier de préférence), musique douce, podcast, courrier, ou simplement se poser.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">21h00</div>
+          <div class="tl-text">Souplesse douce 10 min (étirements J4/J5 réduits). Puis <strong>douche ou bain tiède</strong> 10 min : la baisse de température corporelle après la douche accélère l'endormissement.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">21h30</div>
+          <div class="tl-text">Prise des suppléments soir : magnésium bisglycinate (300 mg) + ashwagandha (300–600 mg) + mélatonine 0,5 mg (dose basse — plus efficace que 5 mg).</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">21h45</div>
+          <div class="tl-text">Tisane de camomille, mélisse ou valériane. Chambre à 18–19°C. Obscurité totale. Silence ou bruit blanc.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">22h–23h</div>
+          <div class="tl-text"><strong>Extinction des feux.</strong> Exercice de respiration 4-7-8 : inspirer 4 sec, bloquer 7 sec, expirer 8 sec. Répéter 4 fois.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(232,160,69,0.15)">⚡</div>
+        <h2>Que faire si tu te réveilles à 4h30 ?</h2>
+      </div>
+
+      <div class="sleep-phase">
+        <div class="phase-icon">🚫</div>
+        <div>
+          <div class="phase-title">Ne PAS faire</div>
+          <div class="phase-desc">Regarder l'heure, allumer une lumière forte, prendre ton téléphone, te lever brusquement, manger, t'agacer.</div>
+        </div>
+      </div>
+
+      <div class="sleep-phase">
+        <div class="phase-icon">✅</div>
+        <div>
+          <div class="phase-title">Faire à la place</div>
+          <div class="phase-desc">Rester allongé, yeux fermés. Exercice de respiration 4-7-8 (×4). Scan corporel mental de la tête aux pieds. Si toujours éveillé après 20 min : se lever dans le noir, s'asseoir 10 min dans le calme, retourner au lit.</div>
+        </div>
+      </div>
+
+      <div class="sleep-phase">
+        <div class="phase-icon">🎯</div>
+        <div>
+          <div class="phase-title">La cause principale (et la solution)</div>
+          <div class="phase-desc">Repas OMAD trop tard → glycémie basse à 4h → cortisol de réveil → éveil brutal. <strong>Solution : terminer le repas avant 20h00.</strong> En 1–2 semaines, le réveil reculera significativement.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(91,141,238,0.15)">🌞</div>
+        <h2>Habitudes diurnes pour mieux dormir</h2>
+      </div>
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-time">Le matin</div>
+          <div class="tl-text"><strong>Lumière naturelle dans les 30 min suivant le réveil</strong> — s'exposer à la lumière du jour (dehors ou fenêtre ouverte) recalibre l'horloge biologique. C'est le facteur n°1.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">Heure de réveil</div>
+          <div class="tl-text">Essayer de se lever à la même heure tous les jours, même les jours de repos (±30 min max). La régularité stabilise le rythme circadien.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">Exercice</div>
+          <div class="tl-text">La marche en matinée ou début d'après-midi améliore la qualité du sommeil. Éviter tout exercice intense après 18h.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">Alcool & caféine</div>
+          <div class="tl-text">Zéro alcool (perturbe fortement les cycles de sommeil). Dernier café avant 13h. Éviter les sodas énergisants.</div>
+        </div>
+        <div class="tl-item">
+          <div class="tl-time">Sieste</div>
+          <div class="tl-text">Si fatigue, sieste courte (20 min maximum) avant 15h. Une sieste trop longue ou trop tardive sabote le sommeil nocturne.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-icon" style="background:rgba(187,107,217,0.15)">💊</div>
+        <h2>Suppléments pour le sommeil</h2>
+      </div>
+      <p style="font-size:13px;color:var(--muted);margin-bottom:16px">À valider avec ton médecin. Débuter un à la fois pour tester la tolérance.</p>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#bb6bd9"></div>
+        <div class="supp-name">Mélatonine</div>
+        <div class="supp-dose">0,5 mg — 30 min avant le coucher</div>
+        <span class="supp-when" style="background:rgba(187,107,217,0.1);color:#bb6bd9">21h30</span>
+      </div>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#6fcf97"></div>
+        <div class="supp-name">Magnésium bisglycinate</div>
+        <div class="supp-dose">300–400 mg — forme la mieux absorbée</div>
+        <span class="supp-when" style="background:rgba(111,207,151,0.1);color:#6fcf97">21h30</span>
+      </div>
+      <div class="supp-row">
+        <div class="supp-dot" style="background:#e8a045"></div>
+        <div class="supp-name">Ashwagandha (KSM-66)</div>
+        <div class="supp-dose">300–600 mg — réduit le cortisol nocturne</div>
+        <span class="supp-when" style="background:rgba(232,160,69,0.1);color:#e8a045">21h30</span>
+      </div>
+      <div class="alert alert-info" style="margin-top:16px;margin-bottom:0">
+        <div class="alert-icon">📋</div>
+        <div>L'ashwagandha interagit avec certains médicaments (thyroïde, immunosuppresseurs). Important à vérifier avec ton médecin si tu prends encore des traitements liés à la PPR.</div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  event.target.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
